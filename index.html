@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>血糖値みっけ｜健診結果をわかりやすく解説</title>
+  <meta name="description" content="健診で血糖値やHbA1cが高めと言われた方へ。数値を入力するだけで、今の状態と改善ポイントをわかりやすくお伝えします。">
+  <style>
+    /* ===== リセット & ベース ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-dark:  #1a7a5e;
+      --green-main:  #2da882;
+      --green-light: #e8f7f3;
+      --blue-main:   #3b82c4;
+      --blue-light:  #eaf2fb;
+      --yellow:      #f59e0b;
+      --red:         #ef4444;
+      --gray-900:    #1a1a2e;
+      --gray-700:    #374151;
+      --gray-500:    #6b7280;
+      --gray-200:    #e5e7eb;
+      --gray-100:    #f9fafb;
+      --white:       #ffffff;
+      --radius:      12px;
+      --shadow:      0 2px 12px rgba(0,0,0,.08);
+      --shadow-md:   0 4px 24px rgba(0,0,0,.12);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--gray-700);
+      background: var(--gray-100);
+      -webkit-tap-highlight-color: transparent;
+    }
+    a { color: var(--green-main); text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; touch-action: manipulation; }
+    img { max-width: 100%; }
+
+    /* ===== レイアウト ===== */
+    .container { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+    /* ===== セクション表示制御 ===== */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ===== ヘッダー ===== */
+    header {
+      background: var(--white);
+      border-bottom: 2px solid var(--green-main);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--green-main), var(--blue-main));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--green-dark);
+      letter-spacing: .02em;
+    }
+    .logo-sub { font-size: 11px; color: var(--gray-500); display: block; font-weight: 400; }
+
+    /* ===== ヒーロー ===== */
+    .hero {
+      background: linear-gradient(160deg, var(--green-dark) 0%, var(--green-main) 50%, var(--blue-main) 100%);
+      padding: 48px 16px 56px;
+      text-align: center;
+      color: var(--white);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      letter-spacing: .06em;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 6vw, 32px);
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .hero h1 em { font-style: normal; text-decoration: underline; text-decoration-color: rgba(255,255,255,.5); }
+    .hero p {
+      font-size: 15px;
+      opacity: .9;
+      max-width: 480px;
+      margin: 0 auto 28px;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--white);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 17px;
+      padding: 16px 36px;
+      border-radius: 50px;
+      border: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-primary:active { transform: scale(.97); }
+    .hero-note { font-size: 12px; opacity: .7; margin-top: 10px; }
+
+    /* ===== 特徴 ===== */
+    .features { padding: 40px 0 32px; }
+    .features h2 {
+      text-align: center;
+      font-size: 18px;
+      color: var(--gray-900);
+      margin-bottom: 24px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .feature-icon { font-size: 28px; margin-bottom: 8px; }
+    .feature-card h3 { font-size: 14px; color: var(--gray-900); margin-bottom: 4px; }
+    .feature-card p { font-size: 12px; color: var(--gray-500); line-height: 1.5; }
+
+    /* ===== 入力フォーム ===== */
+    #section-input { padding: 32px 0 48px; }
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .form-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green-dark);
+      border-left: 4px solid var(--green-main);
+      padding-left: 10px;
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+    label .required {
+      display: inline-block;
+      background: var(--red);
+      color: var(--white);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    label .optional {
+      display: inline-block;
+      background: var(--gray-200);
+      color: var(--gray-500);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .input-hint { font-size: 12px; color: var(--gray-500); margin-bottom: 6px; }
+    input[type="number"], select {
+      width: 100%;
+      padding: 14px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--gray-900);
+      background: var(--white);
+      transition: border-color .2s;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 48px;
+    }
+    /* iOSの数値入力スピナーを非表示 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 3px rgba(45,168,130,.15);
+    }
+    /* selectのカスタム矢印 */
+    .select-wrap {
+      position: relative;
+    }
+    .select-wrap select {
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--gray-500);
+      pointer-events: none;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-row input { flex: 1; }
+    .input-unit { font-size: 14px; color: var(--gray-500); white-space: nowrap; }
+    .radio-group { display: flex; gap: 10px; }
+    .radio-item {
+      flex: 1;
+      position: relative;
+    }
+    .radio-item input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0; height: 0;
+    }
+    .radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: var(--white);
+      touch-action: manipulation;
+    }
+    .radio-item input:checked + .radio-label {
+      border-color: var(--green-main);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+    .checkbox-group { display: flex; flex-direction: column; gap: 4px; }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .checkbox-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green-main);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .checkbox-item label {
+      font-size: 15px;
+      font-weight: 400;
+      margin-bottom: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+    .range-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .range-display span { font-size: 14px; color: var(--gray-500); }
+    .range-display strong { font-size: 22px; font-weight: 700; color: var(--green-dark); }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--green-main);
+      border: none;
+      padding: 12px 0;
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--green-main), var(--green-dark));
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 18px;
+      border-radius: 50px;
+      border: none;
+      box-shadow: 0 4px 20px rgba(45,168,130,.4);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-submit:active { transform: scale(.98); }
+    .form-disclaimer {
+      font-size: 11px;
+      color: var(--gray-500);
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+    .error-msg {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ===== 結果画面 ===== */
+    #section-result { padding: 24px 0 60px; }
+
+    .result-hero {
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      color: var(--white);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-hero::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .result-hero .level-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.25);
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .result-hero .result-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .result-hero .result-summary { font-size: 14px; opacity: .9; line-height: 1.6; }
+
+    /* 判定ゲージ */
+    .gauge-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .gauge-card h3 { font-size: 14px; color: var(--gray-500); margin-bottom: 14px; text-align: center; }
+    .gauge-track {
+      height: 18px;
+      background: linear-gradient(to right, #4ade80, #facc15, #f97316, #ef4444);
+      border-radius: 10px;
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .gauge-pointer {
+      position: absolute;
+      top: -6px;
+      width: 30px;
+      height: 30px;
+      background: var(--white);
+      border: 3px solid var(--gray-900);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      transition: left .8s cubic-bezier(.34,1.56,.64,1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--gray-500);
+      padding: 0 4px;
+    }
+    .gauge-labels span { text-align: center; flex: 1; }
+
+    /* 数値サマリー */
+    .values-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .values-card h3 { font-size: 14px; color: var(--gray-500); margin-bottom: 14px; }
+    .values-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .value-item {
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .value-item .v-label { font-size: 12px; color: var(--gray-500); margin-bottom: 4px; }
+    .value-item .v-num { font-size: 24px; font-weight: 800; }
+    .value-item .v-unit { font-size: 11px; color: var(--gray-500); }
+    .value-item .v-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+    .status-normal   { background: #d1fae5; color: #065f46; }
+    .status-caution  { background: #fef3c7; color: #92400e; }
+    .status-warning  { background: #ffe4d4; color: #9a3412; }
+    .status-danger   { background: #fee2e2; color: #991b1b; }
+
+    /* メッセージカード */
+    .message-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border-left: 5px solid var(--green-main);
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .message-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .message-card p { font-size: 14px; line-height: 1.75; }
+
+    /* 改善ポイント */
+    .improve-section { margin-bottom: 16px; }
+    .improve-section > h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .improve-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .improve-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s;
+    }
+    .improve-header:active { background: var(--gray-100); }
+    .improve-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .icon-food { background: #fef3c7; }
+    .icon-exercise { background: #dbeafe; }
+    .icon-lifestyle { background: #ede9fe; }
+    .improve-title { flex: 1; }
+    .improve-title h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+    .improve-title p { font-size: 12px; color: var(--gray-500); }
+    .improve-arrow {
+      font-size: 18px;
+      color: var(--gray-500);
+      transition: transform .25s;
+    }
+    .improve-card.open .improve-arrow { transform: rotate(180deg); }
+    .improve-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease;
+    }
+    .improve-card.open .improve-body { max-height: 1000px; }
+    .improve-inner { padding: 0 18px 20px; border-top: 1px solid var(--gray-200); padding-top: 16px; }
+    .tip-list { list-style: none; }
+    .tip-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .tip-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .tip-text { flex: 1; }
+    .tip-text strong { display: block; font-size: 14px; color: var(--gray-900); margin-bottom: 3px; }
+    .tip-text span { font-size: 13px; color: var(--gray-500); line-height: 1.55; }
+    .tip-priority {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .priority-high { background: #fee2e2; color: #991b1b; }
+    .priority-mid  { background: #fef3c7; color: #92400e; }
+
+    /* 比較カード */
+    .compare-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .compare-card h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin-bottom: 14px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compare-item {
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .compare-now { background: var(--blue-light); border: 1px solid #bfdbfe; }
+    .compare-future { background: var(--green-light); border: 1px solid #a7f3d0; }
+    .compare-item .c-label { font-size: 11px; font-weight: 600; color: var(--gray-500); margin-bottom: 8px; display: block; }
+    .compare-item .c-emoji { font-size: 28px; margin-bottom: 6px; }
+    .compare-item .c-text { font-size: 13px; line-height: 1.5; }
+
+    /* CTAカード */
+    .cta-card {
+      background: linear-gradient(135deg, var(--green-dark), var(--blue-main));
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .cta-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .cta-card p { font-size: 13px; opacity: .85; margin-bottom: 16px; line-height: 1.6; }
+    .btn-retry {
+      display: inline-block;
+      background: var(--white);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 28px;
+      border-radius: 50px;
+      border: none;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    }
+
+    /* 免責 */
+    .disclaimer {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--gray-200);
+      font-size: 12px;
+      color: var(--gray-500);
+      line-height: 1.65;
+    }
+    .disclaimer strong { color: var(--gray-700); display: block; margin-bottom: 4px; }
+
+    /* ===== フッター ===== */
+    footer {
+      background: var(--gray-900);
+      color: rgba(255,255,255,.5);
+      text-align: center;
+      padding: 24px 16px;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      font-size: 12px;
+    }
+    footer a { color: rgba(255,255,255,.6); }
+
+    /* ===== ローディング ===== */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--green-main);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .loading-text { font-size: 15px; color: var(--gray-700); font-weight: 600; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== スクロールアニメーション ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .4s, transform .4s;
+    }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ===== ランディングページ ===== */
+    #section-top { padding-bottom: 48px; }
+    .steps-section { padding: 32px 0; }
+    .steps-section h2 {
+      text-align: center;
+      font-size: 18px;
+      color: var(--gray-900);
+      margin-bottom: 24px;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 0; }
+    .step-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 42px;
+      width: 2px;
+      height: calc(100% + 4px);
+      background: var(--gray-200);
+    }
+    .step-num {
+      width: 40px;
+      height: 40px;
+      background: var(--green-main);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .step-content { padding: 8px 0 24px; }
+    .step-content h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+    .step-content p { font-size: 13px; color: var(--gray-500); line-height: 1.55; }
+    .target-section { padding: 0 0 32px; }
+    .target-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .target-card h2 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 14px; }
+    .target-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .target-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .target-list .check { color: var(--green-main); font-size: 18px; }
+    .cta-section { padding: 0 0 24px; text-align: center; }
+    .cta-start-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--green-main), var(--green-dark));
+      color: var(--white);
+      font-weight: 700;
+      font-size: 18px;
+      padding: 18px 48px;
+      border-radius: 50px;
+      border: none;
+      box-shadow: 0 4px 24px rgba(45,168,130,.45);
+      width: 100%;
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ローディング -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">あなたの状態を分析中…</div>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="header-inner">
+    <div class="logo-icon">🩺</div>
+    <div>
+      <div class="logo-text">血糖値みっけ</div>
+      <span class="logo-sub">健診結果をわかりやすく解説</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TOP ===== -->
+<section id="section-top" class="section active">
+  <div class="hero">
+    <div class="hero-badge">✅ 登録不要・無料・30秒で完了</div>
+    <h1>健診で<em>血糖値が高め</em>と<br>言われたあなたへ</h1>
+    <p>数値を入力するだけで、今の状態と<br>改善ポイントをわかりやすく教えます。</p>
+    <button class="btn-primary" onclick="showSection('input')">
+      📋 今すぐ数値を入れてみる
+    </button>
+    <div class="hero-note">医療診断ではなく、生活改善の参考情報です</div>
+  </div>
+
+  <div class="container">
+    <div class="steps-section">
+      <h2>使い方は3ステップ</h2>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>健診結果の数値を入力</h3>
+            <p>血糖値・HbA1c・年齢・性別などを入力します。手元に結果票を用意してください。</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>今の状態が一目でわかる</h3>
+            <p>「正常・要注意・予備軍・受診推奨」の4段階で、あなたの今の位置を表示します。</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>改善ポイントを確認</h3>
+            <p>食事・運動・生活習慣ごとに、優先順位付きのアドバイスを受け取れます。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <h2>このアプリの特徴</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>数値を個別解説</h3>
+          <p>あなたの数値が「どのくらいの状態か」をわかりやすく表示</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💡</div>
+          <h3>優先順位がわかる</h3>
+          <p>何から始めればいいか、重要なポイントから順に提案</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🥗</div>
+          <h3>食事アドバイス</h3>
+          <p>糖質の摂り方・食事の順番・おすすめ食材を解説</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🚶</div>
+          <h3>運動アドバイス</h3>
+          <p>無理なく続けられる運動の種類と目安を提案</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="target-section">
+      <div class="target-card">
+        <h2>こんな方におすすめ</h2>
+        <ul class="target-list">
+          <li><span class="check">✓</span>健診で「血糖値が高め」と言われた</li>
+          <li><span class="check">✓</span>HbA1cの数値が気になっている</li>
+          <li><span class="check">✓</span>糖尿病予備軍と言われたが何をすればいいかわからない</li>
+          <li><span class="check">✓</span>薬は飲んでいないが、このままで大丈夫か不安</li>
+          <li><span class="check">✓</span>40代〜60代で生活習慣を見直したい</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cta-section">
+      <button class="cta-start-btn" onclick="showSection('input')">
+        🩺 無料で今すぐ試してみる
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 入力 ===== -->
+<section id="section-input" class="section">
+  <div class="container">
+    <div id="section-input" style="padding: 24px 0 48px;">
+
+      <!-- 血糖値・HbA1c -->
+      <div class="form-card fade-in">
+        <h2>📋 健診結果の数値</h2>
+
+        <div class="form-group">
+          <label>空腹時血糖値 <span class="required">必須</span></label>
+          <div class="input-hint">健診票に「血糖」または「空腹時血糖」と書かれた数値です</div>
+          <div class="input-row">
+            <input type="number" id="blood-sugar" placeholder="例：108" min="60" max="400" inputmode="numeric" autocomplete="off">
+            <span class="input-unit">mg/dL</span>
+          </div>
+          <div class="error-msg" id="err-sugar">60〜400の範囲で入力してください</div>
+        </div>
+
+        <div class="form-group">
+          <label>HbA1c（ヘモグロビンエーワンシー） <span class="optional">任意</span></label>
+          <div class="input-hint">「HbA1c」または「グリコヘモグロビン」と書かれた数値です（例：5.8）</div>
+          <div class="input-row">
+            <input type="number" id="hba1c" placeholder="例：5.8" min="4.0" max="15.0" step="0.1" inputmode="decimal" autocomplete="off">
+            <span class="input-unit">%</span>
+          </div>
+          <div class="error-msg" id="err-hba1c">4.0〜15.0の範囲で入力してください</div>
+        </div>
+      </div>
+
+      <!-- 基本情報 -->
+      <div class="form-card fade-in">
+        <h2>👤 基本情報</h2>
+
+        <div class="form-group">
+          <label>年齢 <span class="required">必須</span></label>
+          <div class="range-display">
+            <span>年齢</span>
+            <strong id="age-val">50</strong><span style="font-size:14px;color:var(--gray-500)">歳</span>
+          </div>
+          <input type="range" id="age" min="30" max="80" value="50" step="1" oninput="document.getElementById('age-val').textContent=this.value">
+          <div class="range-labels"><span>30歳</span><span>55歳</span><span>80歳</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>性別 <span class="required">必須</span></label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="male" name="gender" value="male" checked>
+              <label class="radio-label" for="male">男性</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="female" name="gender" value="female">
+              <label class="radio-label" for="female">女性</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>体型の自己評価 <span class="optional">任意</span></label>
+          <div class="select-wrap">
+            <select id="bmi-feel">
+              <option value="unknown">わからない・未回答</option>
+              <option value="thin">やや痩せ気味</option>
+              <option value="normal">普通体型</option>
+              <option value="overweight">少し太り気味</option>
+              <option value="obese">かなり太り気味</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 生活習慣 -->
+      <div class="form-card fade-in">
+        <h2>🌿 生活習慣</h2>
+
+        <div class="form-group">
+          <label>1日の歩数・運動量 <span class="optional">任意</span></label>
+          <div class="select-wrap">
+            <select id="exercise">
+              <option value="none">ほとんど動かない（デスクワーク中心）</option>
+              <option value="little">少し歩く（〜4,000歩程度）</option>
+              <option value="moderate" selected>まあまあ歩く（4,000〜8,000歩）</option>
+              <option value="active">よく歩く・軽い運動あり（8,000歩以上）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>食事の傾向（当てはまるものを選択） <span class="optional">任意</span></label>
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <input type="checkbox" id="habit-fast" value="fast">
+              <label for="habit-fast">食べるのが早い（早食い）</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="habit-white-rice" value="white-rice">
+              <label for="habit-white-rice">ご飯・パン・麺類が多め</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="habit-snack" value="snack">
+              <label for="habit-snack">間食・甘いものが好き</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="habit-skip" value="skip">
+              <label for="habit-skip">食事を抜くことがある</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="habit-night" value="night">
+              <label for="habit-night">夜遅い時間に食べることが多い</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>睡眠 <span class="optional">任意</span></label>
+          <div class="select-wrap">
+            <select id="sleep">
+              <option value="poor">あまり眠れていない（6時間未満）</option>
+              <option value="normal" selected>まあまあ眠れている（6〜7時間）</option>
+              <option value="good">しっかり眠れている（7時間以上）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="analyze()">
+        🔍 今の状態をチェックする
+      </button>
+      <div class="form-disclaimer">
+        ※ この結果は医療診断ではありません。数値が気になる場合は医療機関を受診してください。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 結果 ===== -->
+<section id="section-result" class="section">
+  <div class="container">
+    <div id="result-hero" class="result-hero fade-in"></div>
+    <div id="result-gauge" class="gauge-card fade-in"></div>
+    <div id="result-values" class="values-card fade-in"></div>
+    <div id="result-message" class="message-card fade-in"></div>
+    <div id="result-compare" class="compare-card fade-in"></div>
+    <div id="result-improve" class="improve-section fade-in"></div>
+
+    <div class="cta-card">
+      <h3>📱 ご家族にもシェアしませんか？</h3>
+      <p>血糖値が気になる方のご家族・ご友人にこのページを送ってあげてください。</p>
+      <button class="btn-retry" onclick="shareOrCopy()">🔗 URLをコピーして送る</button>
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ 重要なお知らせ</strong>
+      このアプリの結果は医療診断ではなく、一般的な情報に基づく参考情報です。血糖値が高い場合や体調に不安がある場合は、必ず医療機関を受診し、医師の診断・指導を受けてください。
+    </div>
+
+    <div style="text-align:center; padding: 24px 0;">
+      <button class="btn-retry" onclick="showSection('input')" style="background: var(--gray-100); color: var(--gray-700); box-shadow: none; border: 1px solid var(--gray-200);">
+        ← 数値を入れ直す
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>血糖値みっけ © 2025 ｜ 医療診断ではありません</p>
+  <p style="margin-top:4px;"><a href="#">プライバシーポリシー</a> ｜ <a href="#">お問い合わせ</a></p>
+</footer>
+
+<script>
+// ===== セクション切り替え =====
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const map = { top: 'section-top', input: 'section-input', result: 'section-result' };
+  document.getElementById(map[name]).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // フェードイン起動
+  setTimeout(triggerFadeIns, 100);
+}
+
+function triggerFadeIns() {
+  document.querySelectorAll('.fade-in').forEach(el => {
+    el.classList.add('visible');
+  });
+}
+
+// ===== 判定ロジック =====
+function getLevel(sugar, hba1c) {
+  // HbA1cを優先、なければ血糖値で判定
+  if (hba1c) {
+    if (hba1c >= 6.5 || sugar >= 126) return 'danger';
+    if (hba1c >= 6.0 || sugar >= 110) return 'warning';
+    if (hba1c >= 5.6 || sugar >= 100) return 'caution';
+    return 'normal';
+  } else {
+    if (sugar >= 126) return 'danger';
+    if (sugar >= 110) return 'warning';
+    if (sugar >= 100) return 'caution';
+    return 'normal';
+  }
+}
+
+const LEVEL_INFO = {
+  normal: {
+    color: 'linear-gradient(135deg,#059669,#10b981)',
+    badge: '✅ 正常範囲',
+    title: '数値は正常範囲です！',
+    summary: '現時点では血糖値・HbA1cともに標準的な範囲です。この良い状態を維持するために、今後も生活習慣に気をつけましょう。',
+    gauge: 12,
+    compare_now_emoji: '😊',
+    compare_now: '今の生活を続ければ、数値をキープできそうです',
+    compare_future_emoji: '🌟',
+    compare_future: '少し意識を高めるだけで、さらに良い状態が続きます',
+  },
+  caution: {
+    color: 'linear-gradient(135deg,#d97706,#f59e0b)',
+    badge: '⚠️ 要注意ゾーン',
+    title: '少し高めです。早めの対策が効果的です',
+    summary: '正常の上限に近い数値です。今すぐ大きな問題はありませんが、このまま放置すると予備軍に進む可能性があります。今が改善の好機です！',
+    gauge: 35,
+    compare_now_emoji: '😐',
+    compare_now: '今のまま続けると、数年以内に予備軍になるリスクがあります',
+    compare_future_emoji: '😊',
+    compare_future: '少しの工夫で、正常範囲に戻すことが十分できます',
+  },
+  warning: {
+    color: 'linear-gradient(135deg,#ea580c,#f97316)',
+    badge: '🔶 糖尿病予備軍',
+    title: '予備軍の段階です。今すぐ生活改善を',
+    summary: '血糖値またはHbA1cが「糖尿病予備軍」の範囲です。薬は不要な段階ですが、食事・運動の改善で数値を下げることが十分可能です。ここが踏ん張り時です！',
+    gauge: 62,
+    compare_now_emoji: '😟',
+    compare_now: '今のまま続けると、数年で糖尿病になるリスクが高まります',
+    compare_future_emoji: '💪',
+    compare_future: '食事と運動を少し変えるだけで、1〜2%数値が改善することも。今が一番大事な時期です',
+  },
+  danger: {
+    color: 'linear-gradient(135deg,#b91c1c,#ef4444)',
+    badge: '🚨 受診をおすすめします',
+    title: '数値が高めです。医療機関の受診を',
+    summary: '血糖値またはHbA1cが高く、医療機関での受診・検査をおすすめする範囲です。生活改善も大切ですが、まず医師に相談することで安心して対策を始められます。',
+    gauge: 88,
+    compare_now_emoji: '😰',
+    compare_now: '放置すると、合併症リスクが高まる段階です',
+    compare_future_emoji: '🏥',
+    compare_future: '早めに受診することで、適切なサポートを受けながら改善できます。一人で抱え込まないでください',
+  },
+};
+
+// ===== 血糖値の状態ラベル =====
+function sugarStatus(v) {
+  if (v < 100) return { label: '正常', cls: 'status-normal' };
+  if (v < 110) return { label: '要注意', cls: 'status-caution' };
+  if (v < 126) return { label: '予備軍', cls: 'status-warning' };
+  return { label: '高値', cls: 'status-danger' };
+}
+function hba1cStatus(v) {
+  if (!v) return null;
+  if (v < 5.6) return { label: '正常', cls: 'status-normal' };
+  if (v < 6.0) return { label: '要注意', cls: 'status-caution' };
+  if (v < 6.5) return { label: '予備軍', cls: 'status-warning' };
+  return { label: '高値', cls: 'status-danger' };
+}
+
+// ===== アドバイス生成 =====
+function buildAdvice(level, habits, exercise, bmi, sleep, age, gender) {
+  const isWarningOrDanger = level === 'warning' || level === 'danger';
+
+  const foodTips = [];
+  const exerciseTips = [];
+  const lifestyleTips = [];
+
+  // 食事
+  if (habits.includes('white-rice')) {
+    foodTips.push({
+      icon: '🍚',
+      title: '主食を少し減らす・置き換える',
+      desc: '白米を軽く1杯に抑えるか、麦ご飯・雑穀米に変えるだけで食後の血糖値の上昇がなだらかになります。',
+      priority: isWarningOrDanger ? 'high' : 'mid',
+    });
+  }
+  if (habits.includes('fast')) {
+    foodTips.push({
+      icon: '🥗',
+      title: 'ベジファースト（野菜から食べる）',
+      desc: '食事の最初に野菜・海藻・きのこを食べると、食後血糖値の急上昇を抑えられます。わかめの味噌汁だけでも効果があります。',
+      priority: isWarningOrDanger ? 'high' : 'mid',
+    });
+  }
+  if (habits.includes('snack')) {
+    foodTips.push({
+      icon: '🚫',
+      title: '間食を見直す',
+      desc: 'お菓子・甘い飲み物を「ナッツ類・チーズ・無糖ヨーグルト」に置き換えましょう。血糖値を急上昇させにくい間食です。',
+      priority: 'high',
+    });
+  }
+  if (habits.includes('night')) {
+    foodTips.push({
+      icon: '🌙',
+      title: '夕食の時間を早める',
+      desc: '夜遅い食事は脂肪になりやすく、翌朝の血糖値にも影響します。できれば就寝3時間前までに夕食を済ませましょう。',
+      priority: isWarningOrDanger ? 'high' : 'mid',
+    });
+  }
+  if (habits.includes('skip')) {
+    foodTips.push({
+      icon: '⏰',
+      title: '3食を規則正しく食べる',
+      desc: '食事を抜くと次の食事で血糖値が急上昇（血糖スパイク）します。少量でもバランスよく3食食べる方が血糖値が安定します。',
+      priority: 'mid',
+    });
+  }
+  // デフォルト食事アドバイス
+  if (foodTips.length === 0) {
+    foodTips.push({
+      icon: '🥦',
+      title: '食物繊維を増やす',
+      desc: '野菜・海藻・きのこを意識的に増やすと、食後血糖値の上昇がゆるやかになります。1日350g（生野菜だとお皿に山盛り2〜3回分）が目安です。',
+      priority: 'mid',
+    });
+    foodTips.push({
+      icon: '💧',
+      title: '水分補給に甘い飲み物を使わない',
+      desc: '清涼飲料水・スポーツドリンクは糖質が多く、血糖値を上げやすいです。水・お茶・無糖コーヒーに切り替えましょう。',
+      priority: 'mid',
+    });
+  }
+
+  // 運動
+  if (exercise === 'none' || exercise === 'little') {
+    exerciseTips.push({
+      icon: '🚶',
+      title: 'まず「食後15分歩く」から始める',
+      desc: '食後15〜30分のウォーキングは、食後血糖値の上昇を効果的に抑えます。激しい運動は不要。ゆっくり歩くだけで十分です。',
+      priority: 'high',
+    });
+    exerciseTips.push({
+      icon: '🪑',
+      title: '座りっぱなしを避ける',
+      desc: '1時間に1回は立ち上がり、少し動く習慣をつけましょう。インスリンの感受性が改善され、血糖コントロールに効果があります。',
+      priority: 'mid',
+    });
+  } else if (exercise === 'moderate') {
+    exerciseTips.push({
+      icon: '🏃',
+      title: 'ウォーキングを少しペースアップ',
+      desc: '今の歩行量をベースに、週2〜3回は「少し息が弾む」速足ウォーキング（早歩き）を20〜30分試してみましょう。',
+      priority: 'mid',
+    });
+    exerciseTips.push({
+      icon: '💪',
+      title: '筋トレを軽く取り入れる',
+      desc: 'スクワット・かかと上げなど自重トレーニングを週2〜3回加えると、筋肉が糖をエネルギーとして使う量が増え、血糖値が改善しやすくなります。',
+      priority: 'mid',
+    });
+  } else {
+    exerciseTips.push({
+      icon: '🏅',
+      title: '今の運動量を維持しつつ強度を少し上げる',
+      desc: '現在の活動量は十分です。週1〜2回、少し強度の高いウォーキングや水泳などを加えると、さらに効果が期待できます。',
+      priority: 'mid',
+    });
+  }
+
+  // 生活習慣
+  if (sleep === 'poor') {
+    lifestyleTips.push({
+      icon: '😴',
+      title: '睡眠を改善する',
+      desc: '睡眠不足はインスリンの効きを悪くし、血糖値を上昇させます。スマホを就寝1時間前に置き、毎日同じ時間に就寝する習慣から始めましょう。',
+      priority: isWarningOrDanger ? 'high' : 'mid',
+    });
+  }
+  if (bmi === 'overweight' || bmi === 'obese') {
+    lifestyleTips.push({
+      icon: '⚖️',
+      title: '少しずつ体重を減らす',
+      desc: '体重が5%減るだけで（例：70kg→66.5kg）、血糖値・インスリン感受性が大きく改善されることが研究で示されています。急激なダイエットは不要です。',
+      priority: isWarningOrDanger ? 'high' : 'mid',
+    });
+  }
+  lifestyleTips.push({
+    icon: '📅',
+    title: '3〜6ヶ月後に再度健診を受ける',
+    desc: '生活改善の効果はHbA1cに反映されるまで1〜3ヶ月かかります。改善後に再検査することで、数値の変化を確認できます。',
+    priority: 'mid',
+  });
+  if (level === 'danger') {
+    lifestyleTips.unshift({
+      icon: '🏥',
+      title: '内科・糖尿病専門外来に相談する',
+      desc: '「受診するほどではない」と思わず、まず相談してみましょう。今の段階なら、食事・運動指導だけで対応できることも多いです。怖くありません。',
+      priority: 'high',
+    });
+  }
+
+  return { foodTips, exerciseTips, lifestyleTips };
+}
+
+// ===== メイン分析関数 =====
+function analyze() {
+  const sugarEl = document.getElementById('blood-sugar');
+  const hba1cEl = document.getElementById('hba1c');
+
+  const sugar = parseFloat(sugarEl.value);
+  const hba1c = hba1cEl.value ? parseFloat(hba1cEl.value) : null;
+
+  // バリデーション
+  let valid = true;
+  if (!sugar || sugar < 60 || sugar > 400) {
+    document.getElementById('err-sugar').classList.add('show');
+    valid = false;
+  } else {
+    document.getElementById('err-sugar').classList.remove('show');
+  }
+  if (hba1cEl.value && (hba1c < 4.0 || hba1c > 15.0)) {
+    document.getElementById('err-hba1c').classList.add('show');
+    valid = false;
+  } else {
+    document.getElementById('err-hba1c').classList.remove('show');
+  }
+  if (!valid) return;
+
+  // ローディング表示
+  document.getElementById('loading').classList.add('show');
+
+  setTimeout(() => {
+    const age = parseInt(document.getElementById('age').value);
+    const gender = document.querySelector('input[name="gender"]:checked').value;
+    const exercise = document.getElementById('exercise').value;
+    const bmi = document.getElementById('bmi-feel').value;
+    const sleep = document.getElementById('sleep').value;
+    const habits = ['fast','white-rice','snack','skip','night']
+      .filter(id => document.getElementById('habit-' + id).checked);
+
+    const level = getLevel(sugar, hba1c);
+    const info = LEVEL_INFO[level];
+    const { foodTips, exerciseTips, lifestyleTips } = buildAdvice(level, habits, exercise, bmi, sleep, age, gender);
+
+    renderResult(sugar, hba1c, age, gender, level, info, foodTips, exerciseTips, lifestyleTips);
+
+    document.getElementById('loading').classList.remove('show');
+    showSection('result');
+  }, 1200);
+}
+
+function renderResult(sugar, hba1c, age, gender, level, info, foodTips, exerciseTips, lifestyleTips) {
+  // ヒーロー
+  document.getElementById('result-hero').style.background = info.color;
+  document.getElementById('result-hero').innerHTML = `
+    <div class="level-badge">${info.badge}</div>
+    <div class="result-title">${info.title}</div>
+    <div class="result-summary">${info.summary}</div>
+  `;
+
+  // ゲージ
+  document.getElementById('result-gauge').innerHTML = `
+    <h3>判定ゲージ — あなたの今の位置</h3>
+    <div class="gauge-track">
+      <div class="gauge-pointer" id="gauge-ptr" style="left:${info.gauge}%">🫀</div>
+    </div>
+    <div class="gauge-labels">
+      <span>正常</span><span>要注意</span><span>予備軍</span><span>受診推奨</span>
+    </div>
+  `;
+
+  // 数値サマリー
+  const ss = sugarStatus(sugar);
+  const hs = hba1c ? hba1cStatus(hba1c) : null;
+  document.getElementById('result-values').innerHTML = `
+    <h3>📊 入力された数値</h3>
+    <div class="values-grid">
+      <div class="value-item">
+        <div class="v-label">空腹時血糖値</div>
+        <div class="v-num" style="color:var(--gray-900)">${sugar}</div>
+        <div class="v-unit">mg/dL</div>
+        <span class="v-status ${ss.cls}">${ss.label}</span>
+      </div>
+      ${hba1c ? `
+      <div class="value-item">
+        <div class="v-label">HbA1c</div>
+        <div class="v-num" style="color:var(--gray-900)">${hba1c.toFixed(1)}</div>
+        <div class="v-unit">%</div>
+        <span class="v-status ${hs.cls}">${hs.label}</span>
+      </div>` : `
+      <div class="value-item" style="opacity:.4">
+        <div class="v-label">HbA1c</div>
+        <div class="v-num">—</div>
+        <div class="v-unit">未入力</div>
+      </div>`}
+      <div class="value-item">
+        <div class="v-label">年齢</div>
+        <div class="v-num">${age}</div>
+        <div class="v-unit">歳</div>
+      </div>
+      <div class="value-item">
+        <div class="v-label">性別</div>
+        <div class="v-num" style="font-size:16px">${gender === 'male' ? '男性' : '女性'}</div>
+      </div>
+    </div>
+  `;
+
+  // メッセージ
+  const msgs = {
+    normal:  { icon:'💚', head:'今の状態を維持しましょう', body:'数値は良好です。この状態を維持するために、現在の生活習慣を続けながら、少しだけ意識を高めていきましょう。特に食後の軽い運動と、甘い飲み物を控えることが予防に効果的です。' },
+    caution: { icon:'💛', head:'今がチャンス！少しの改善で数値は戻せます', body:'「要注意」段階は、生活習慣の改善で正常に戻せる可能性が十分にあります。大きな変化は不要です。食事の内容を少し変えて、毎日少し歩くだけでも3〜6ヶ月後の数値が変わります。' },
+    warning: { icon:'🧡', head:'今すぐできることから始めましょう', body:'「糖尿病予備軍」は、まだ糖尿病ではありません。この段階で食事・運動を改善した方の多くが、数値を正常範囲に戻すことができています。焦らず、一つひとつ取り組みましょう。' },
+    danger:  { icon:'❤️‍🩹', head:'まず医師に相談することが最善の一歩です', body:'数値が高い状態が続くと、将来的に合併症のリスクが出てきます。ただし、今の段階で適切な対処をすれば回復・改善は十分可能です。一人で悩まず、まずかかりつけ医に相談してみてください。' },
+  };
+  const m = msgs[level];
+  document.getElementById('result-message').innerHTML = `
+    <h3>${m.icon} ${m.head}</h3>
+    <p>${m.body}</p>
+  `;
+
+  // 比較カード
+  document.getElementById('result-compare').innerHTML = `
+    <h3>📈 このまま vs. 少し改善したら？</h3>
+    <div class="compare-grid">
+      <div class="compare-item compare-now">
+        <span class="c-label">今のまま続けると…</span>
+        <div class="c-emoji">${info.compare_now_emoji}</div>
+        <div class="c-text">${info.compare_now}</div>
+      </div>
+      <div class="compare-item compare-future">
+        <span class="c-label">少し改善したら…</span>
+        <div class="c-emoji">${info.compare_future_emoji}</div>
+        <div class="c-text">${info.compare_future}</div>
+      </div>
+    </div>
+  `;
+
+  // 改善ポイント
+  document.getElementById('result-improve').innerHTML = `
+    <h2>🎯 あなたへの改善アドバイス</h2>
+    ${buildImproveCard('food', '🥗', 'icon-food', '食事の改善', '食事内容を少し変えるだけで効果あり', foodTips)}
+    ${buildImproveCard('exercise', '🏃', 'icon-exercise', '運動・活動量', '血糖値を下げる最も手軽な方法', exerciseTips)}
+    ${buildImproveCard('lifestyle', '🌙', 'icon-lifestyle', '生活習慣・その他', '食事・運動以外で気をつけること', lifestyleTips)}
+  `;
+
+  // アコーディオン設定
+  document.querySelectorAll('.improve-header').forEach(h => {
+    h.addEventListener('click', () => {
+      const card = h.closest('.improve-card');
+      const isOpen = card.classList.contains('open');
+      document.querySelectorAll('.improve-card').forEach(c => c.classList.remove('open'));
+      if (!isOpen) card.classList.add('open');
+    });
+  });
+  // 最初の1枚を開く
+  const firstCard = document.querySelector('.improve-card');
+  if (firstCard) firstCard.classList.add('open');
+}
+
+function buildImproveCard(id, emoji, iconCls, title, sub, tips) {
+  const tipsHTML = tips.map(t => `
+    <li>
+      <div class="tip-icon">${t.icon}</div>
+      <div class="tip-text">
+        <strong>${t.title}${t.priority === 'high' ? '<span class="tip-priority priority-high">優先</span>' : ''}</strong>
+        <span>${t.desc}</span>
+      </div>
+    </li>
+  `).join('');
+  return `
+    <div class="improve-card" id="card-${id}">
+      <div class="improve-header">
+        <div class="improve-icon ${iconCls}">${emoji}</div>
+        <div class="improve-title">
+          <h3>${title}</h3>
+          <p>${sub}</p>
+        </div>
+        <div class="improve-arrow">▼</div>
+      </div>
+      <div class="improve-body">
+        <div class="improve-inner">
+          <ul class="tip-list">${tipsHTML}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== シェア =====
+async function shareOrCopy() {
+  const url = location.href.split('#')[0];
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: '血糖値みっけ', text: '健診結果をわかりやすく解説してくれるアプリです', url });
+      return;
+    } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    alert('URLをコピーしました！\n\nご家族やお友達に送ってあげてください。');
+  } catch {
+    prompt('URLをコピーしてください', url);
+  }
+}
+
+// ===== 初期化 =====
+document.addEventListener('DOMContentLoaded', () => {
+  triggerFadeIns();
+});
+</script>
+</body>
+</html>
