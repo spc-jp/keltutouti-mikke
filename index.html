@@ -515,6 +515,75 @@
     .cta-section { padding: 0 0 24px; text-align: center; }
     .cta-start-btn { display: inline-block; background: linear-gradient(135deg, var(--green-main), var(--green-dark)); color: var(--white); font-weight: 700; font-size: 18px; padding: 18px 48px; border-radius: 50px; border: none; box-shadow: 0 4px 24px rgba(45,168,130,.45); width: 100%; max-width: 400px; }
 
+    /* ===== パスワードゲート ===== */
+    .gate-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,23,42,.7); backdrop-filter: blur(4px);
+      z-index: 400; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-overlay.open { display: flex; }
+    .gate-card {
+      background: var(--white); border-radius: 20px;
+      width: 100%; max-width: 400px; padding: 32px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+      text-align: center; animation: gateIn .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes gateIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .gate-icon { font-size: 48px; margin-bottom: 12px; }
+    .gate-count-badge {
+      display: inline-block; background: #fee2e2; color: #991b1b;
+      font-size: 12px; font-weight: 700; padding: 4px 12px;
+      border-radius: 20px; margin-bottom: 16px;
+    }
+    .gate-card h2 { font-size: 18px; font-weight: 800; color: var(--gray-900); margin-bottom: 8px; }
+    .gate-card .gate-desc { font-size: 13px; color: var(--gray-500); line-height: 1.7; margin-bottom: 20px; }
+    .gate-price-box {
+      background: var(--green-light); border: 2px solid var(--green-main);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+    }
+    .gate-price-box .gpb-label { font-size: 12px; color: var(--green-dark); font-weight: 600; margin-bottom: 4px; }
+    .gate-price-box .gpb-price { font-size: 28px; font-weight: 800; color: var(--green-dark); }
+    .gate-price-box .gpb-note { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+    .gate-stripe-btn {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, var(--green-main), var(--green-dark));
+      color: var(--white); font-size: 16px; font-weight: 700;
+      padding: 16px; border-radius: 50px; border: none;
+      box-shadow: 0 4px 16px rgba(45,168,130,.4);
+      margin-bottom: 16px; cursor: pointer;
+    }
+    .gate-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .gate-divider::before, .gate-divider::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+    .gate-divider span { font-size: 12px; color: var(--gray-500); white-space: nowrap; }
+    .gate-pw-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .gate-pw-input {
+      flex: 1; padding: 12px 14px; border: 2px solid var(--gray-200);
+      border-radius: 10px; font-size: 14px; font-family: inherit;
+      color: var(--gray-900); background: var(--white);
+      transition: border-color .2s;
+    }
+    .gate-pw-input:focus { outline: none; border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(45,168,130,.15); }
+    .gate-pw-input.error { border-color: var(--red); animation: shake .3s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    .gate-pw-btn {
+      padding: 12px 16px; background: var(--blue-main); color: var(--white);
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .gate-pw-error { font-size: 12px; color: var(--red); min-height: 18px; margin-bottom: 4px; }
+    .gate-pw-checking { font-size: 12px; color: var(--gray-500); min-height: 18px; margin-bottom: 4px; }
+    .gate-close-link { font-size: 12px; color: var(--gray-500); cursor: pointer; text-decoration: underline; }
+
+    /* ===== 無料残回数バッジ ===== */
+    .free-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--green-light); border: 1px solid var(--green-main);
+      color: var(--green-dark); font-size: 12px; font-weight: 700;
+      padding: 5px 12px; border-radius: 20px; margin-left: auto;
+    }
+    .free-badge.warn { background: #fef3c7; border-color: var(--yellow); color: #92400e; }
+    .free-badge.last { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+
     /* ===== 印刷スタイル（NEW） ===== */
     @media print {
       /* 不要な要素を非表示 */
@@ -550,6 +619,35 @@
 
 <!-- トースト -->
 <div class="toast" id="toast"></div>
+
+<!-- パスワードゲート -->
+<div class="gate-overlay" id="gate-overlay">
+  <div class="gate-card">
+    <div class="gate-icon">🔒</div>
+    <div class="gate-count-badge">無料の3回をご利用いただきました</div>
+    <h2>続けてご利用いただくには</h2>
+    <p class="gate-desc">
+      血糖値みっけは買い切り<strong>500円</strong>で、<br>
+      ご購入後はずっと何度でもご利用いただけます。<br>
+      健診のたびに記録・比較にお役立てください。
+    </p>
+    <div class="gate-price-box">
+      <div class="gpb-label">買い切り価格（税込）</div>
+      <div class="gpb-price">¥500</div>
+      <div class="gpb-note">一度購入すれば永久に使い放題・追加費用なし</div>
+    </div>
+    <button class="gate-stripe-btn" onclick="openStripe()">
+      💳 今すぐ購入する（500円）
+    </button>
+    <div class="gate-divider"><span>すでに購入済みの方</span></div>
+    <div class="gate-pw-row">
+      <input type="password" class="gate-pw-input" id="gate-pw" placeholder="パスワードを入力" autocomplete="off">
+      <button class="gate-pw-btn" onclick="checkPassword()">認証</button>
+    </div>
+    <div class="gate-pw-error" id="gate-pw-error"></div>
+    <span class="gate-close-link" onclick="closeGate()">▲ 閉じる（今回は入力だけ見る）</span>
+  </div>
+</div>
 
 <!-- ローディング -->
 <div class="loading-overlay" id="loading">
@@ -707,7 +805,8 @@
       <div class="logo-text">血糖値みっけ</div>
       <span class="logo-sub">健診結果をわかりやすく解説</span>
     </div>
-    <div class="header-right">
+    <div class="header-right" style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="free-badge" id="free-badge">🎁 残り3回</span>
       <button class="btn-howto" onclick="openHowto()">
         <span class="btn-howto-icon">❓</span>使い方
       </button>
@@ -916,7 +1015,7 @@
       </div>
     </div>
 
-    <button class="btn-submit" onclick="analyze()">
+    <button class="btn-submit" onclick="checkGateAndAnalyze()">
       🔍 今の状態をチェックする
     </button>
     <div class="form-disclaimer">
@@ -1240,7 +1339,7 @@ function renderScoreChart(scores) {
 }
 
 // ===== メイン分析 =====
-function analyze() {
+function analyze(isLastFree = false) {
   const sugarEl = document.getElementById('blood-sugar');
   const hba1cEl = document.getElementById('hba1c');
   const sugar = parseFloat(sugarEl.value);
@@ -1288,6 +1387,13 @@ function analyze() {
     ['ls1','ls2','ls3'].forEach(id => document.getElementById(id).classList.remove('show'));
     overlay.classList.remove('show');
     showSection('result');
+
+    // 最後の無料回の告知
+    if (isLastFree) {
+      setTimeout(() => {
+        showToast('今回が無料の最終回です。次回からはパスワードが必要です 🔒');
+      }, 1200);
+    }
   }, 1800);
 }
 
@@ -1590,6 +1696,129 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
+// ===== パスワードゲート・回数管理 =====
+// Cloudflare WorkersのURL（デプロイ後に変更）
+const WORKER_URL = 'https://keltutouti-mikke.yymmatsu.workers.dev';
+const FREE_LIMIT = 3;
+const STORAGE_KEY = 'keltutouti_count';
+const UNLOCK_KEY  = 'keltutouti_unlocked';
+
+function getUseCount() {
+  return parseInt(localStorage.getItem(STORAGE_KEY) || '0');
+}
+function incrementCount() {
+  const n = getUseCount() + 1;
+  localStorage.setItem(STORAGE_KEY, String(n));
+  return n;
+}
+function isUnlocked() {
+  return localStorage.getItem(UNLOCK_KEY) === '1';
+}
+function unlock() {
+  localStorage.setItem(UNLOCK_KEY, '1');
+  updateFreeBadge();
+}
+
+function updateFreeBadge() {
+  const badge = document.getElementById('free-badge');
+  if (!badge) return;
+  if (isUnlocked()) {
+    badge.textContent = '✅ 購入済み';
+    badge.className = 'free-badge';
+    return;
+  }
+  const used = getUseCount();
+  const left = Math.max(FREE_LIMIT - used, 0);
+  badge.className = 'free-badge' + (left === 1 ? ' last' : left === 2 ? ' warn' : '');
+  badge.textContent = left > 0 ? `🎁 残り${left}回` : '🔒 上限到達';
+}
+
+// analyze() の前にゲートチェックを挟む
+function checkGateAndAnalyze() {
+  if (isUnlocked()) {
+    analyze();
+    return;
+  }
+  const used = getUseCount();
+  if (used >= FREE_LIMIT) {
+    openGate();
+    return;
+  }
+  // 無料回数内 → 使用後にカウント増加
+  incrementCount();
+  updateFreeBadge();
+  // 3回目なら結果後にゲートを軽く告知
+  if (getUseCount() >= FREE_LIMIT) {
+    analyze(true); // trueは「最後の無料回」フラグ
+  } else {
+    analyze(false);
+  }
+}
+
+function openGate() {
+  document.getElementById('gate-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeGate() {
+  document.getElementById('gate-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('gate-pw').value = '';
+  document.getElementById('gate-pw-error').textContent = '';
+}
+
+function openStripe() {
+  // StripeリンクURLをここに設定
+  const stripeUrl = 'https://buy.stripe.com/cNi5kCcH0dnvdhddZicV212';
+  window.open(stripeUrl, '_blank', 'noopener,noreferrer');
+}
+
+async function checkPassword() {
+  const pw = document.getElementById('gate-pw').value.trim();
+  const errEl = document.getElementById('gate-pw-error');
+  const btn = document.querySelector('.gate-pw-btn');
+
+  if (!pw) {
+    errEl.textContent = 'パスワードを入力してください';
+    return;
+  }
+
+  // Workers に認証リクエスト
+  btn.textContent = '確認中…';
+  btn.disabled = true;
+  errEl.textContent = '';
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    const data = await res.json();
+
+    if (data.ok) {
+      unlock();
+      closeGate();
+      showToast('✅ 認証成功！ずっとご利用いただけます');
+    } else {
+      document.getElementById('gate-pw').classList.add('error');
+      errEl.textContent = 'パスワードが正しくありません';
+      setTimeout(() => document.getElementById('gate-pw').classList.remove('error'), 400);
+    }
+  } catch(e) {
+    errEl.textContent = 'ネットワークエラーが発生しました。再度お試しください';
+  } finally {
+    btn.textContent = '認証';
+    btn.disabled = false;
+  }
+}
+
+// Enterキーでパスワード送信
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('gate-overlay').classList.contains('open')) {
+    checkPassword();
+  }
+});
+
 // ===== 使い方モーダル =====
 function openHowto() {
   document.getElementById('howto-modal').classList.add('open');
@@ -1612,9 +1841,13 @@ function startFromHowto() {
 // ===== 初期化 =====
 document.addEventListener('DOMContentLoaded', () => {
   triggerFadeIns();
+  updateFreeBadge();
   // ESCキーでモーダルを閉じる
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeHowtoBtn();
+    if (e.key === 'Escape') {
+      closeHowtoBtn();
+      closeGate();
+    }
   });
 });
 </script>
